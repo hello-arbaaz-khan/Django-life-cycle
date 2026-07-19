@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Django Interview Prep — Mid Level SE</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1117; color: #e2e8f0; min-height: 100vh; }
+
+  /* NAV */
+  .nav { display: flex; gap: 0; background: #1a1d2e; border-bottom: 1px solid #2d3148; overflow-x: auto; }
+  .nav-btn { padding: 14px 20px; background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 13px; font-weight: 500; white-space: nowrap; border-bottom: 3px solid transparent; transition: all 0.2s; }
+  .nav-btn:hover { color: #e2e8f0; background: #252840; }
+  .nav-btn.active { color: #818cf8; border-bottom-color: #818cf8; background: #1e2035; }
+
+  /* SECTIONS */
+  .section { display: none; padding: 24px; max-width: 900px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  h1 { font-size: 22px; font-weight: 600; color: #c7d2fe; margin-bottom: 6px; }
+  h2 { font-size: 17px; font-weight: 600; color: #a5b4fc; margin: 24px 0 12px; }
+  h3 { font-size: 14px; font-weight: 600; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  p { font-size: 14px; line-height: 1.7; color: #cbd5e1; margin-bottom: 10px; }
+  .subtitle { color: #64748b; font-size: 13px; margin-bottom: 24px; }
+
+  /* CARDS */
+  .card { background: #1a1d2e; border: 1px solid #2d3148; border-radius: 10px; padding: 18px; margin-bottom: 14px; }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 20px; }
+
+  /* JOIN VISUAL */
+  .join-row { display: grid; grid-template-columns: 180px 1fr 1fr; gap: 16px; align-items: center; background: #1a1d2e; border: 1px solid #2d3148; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+  .join-name { font-weight: 600; font-size: 15px; }
+  .join-desc { font-size: 13px; color: #94a3b8; margin-top: 4px; line-height: 1.5; }
+  .venn { width: 100px; height: 60px; }
+  .join-syntax { background: #0d0f1a; border-radius: 6px; padding: 10px 12px; font-family: monospace; font-size: 12px; color: #a5f3fc; line-height: 1.6; }
+  .kw { color: #818cf8; }
+  .hl { color: #fbbf24; }
+
+  /* URL PARTS */
+  .url-bar { background: #0d0f1a; border-radius: 8px; padding: 14px 16px; font-family: monospace; font-size: 15px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 0; line-height: 2; }
+  .url-part { cursor: pointer; border-radius: 4px; padding: 2px 4px; transition: all 0.2s; position: relative; }
+  .url-part:hover { opacity: 0.8; transform: scale(1.05); }
+  .url-part.selected { outline: 2px solid white; }
+  .proto { color: #c084fc; }
+  .sub { color: #22d3ee; }
+  .domain { color: #eab308; }
+  .port { color: #4ade80; }
+  .path { color: #94a3b8; }
+  .query { color: #f87171; }
+  .params { color: #fb923c; }
+  .frag { color: #f472b6; }
+
+  .url-detail { background: #1a1d2e; border: 1px solid #2d3148; border-radius: 10px; padding: 18px; min-height: 80px; transition: all 0.3s; }
+  .url-detail h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; text-transform: none; letter-spacing: 0; }
+  .url-parts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 16px; }
+  .url-tag { padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: all 0.2s; }
+  .url-tag:hover { transform: translateY(-2px); }
+
+  /* DJANGO TOPICS */
+  .topic-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .topic-tab { padding: 8px 14px; background: #1a1d2e; border: 1px solid #2d3148; border-radius: 20px; cursor: pointer; font-size: 13px; color: #94a3b8; transition: all 0.2s; }
+  .topic-tab:hover { border-color: #818cf8; color: #c7d2fe; }
+  .topic-tab.active { background: #312e81; border-color: #818cf8; color: #c7d2fe; }
+  .topic-content { display: none; }
+  .topic-content.active { display: block; }
+
+  code { background: #0d0f1a; color: #a5f3fc; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 13px; }
+  pre { background: #0d0f1a; border-radius: 8px; padding: 14px; font-family: monospace; font-size: 13px; color: #a5f3fc; overflow-x: auto; line-height: 1.7; margin: 10px 0 16px; }
+  pre .kw { color: #818cf8; }
+  pre .str { color: #86efac; }
+  pre .cm { color: #475569; }
+  pre .fn { color: #fbbf24; }
+
+  /* QUIZ */
+  .quiz-card { background: #1a1d2e; border: 1px solid #2d3148; border-radius: 12px; padding: 22px; margin-bottom: 16px; }
+  .quiz-q { font-size: 15px; font-weight: 500; color: #e2e8f0; margin-bottom: 16px; line-height: 1.5; }
+  .quiz-q span { color: #818cf8; font-size: 12px; font-weight: 600; background: #1e2035; padding: 2px 8px; border-radius: 10px; margin-right: 8px; }
+  .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt { background: #0d0f1a; border: 1px solid #2d3148; border-radius: 8px; padding: 10px 14px; cursor: pointer; font-size: 14px; color: #cbd5e1; transition: all 0.2s; }
+  .quiz-opt:hover { border-color: #818cf8; color: #e2e8f0; }
+  .quiz-opt.correct { border-color: #4ade80; background: #052e16; color: #86efac; }
+  .quiz-opt.wrong { border-color: #f87171; background: #2d0a0a; color: #fca5a5; }
+  .quiz-explain { display: none; margin-top: 12px; padding: 12px; background: #0d1829; border-left: 3px solid #818cf8; border-radius: 0 8px 8px 0; font-size: 13px; color: #94a3b8; line-height: 1.6; }
+  .quiz-explain.show { display: block; }
+  .score-bar { background: #1a1d2e; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 16px; }
+  .score-num { font-size: 28px; font-weight: 700; color: #818cf8; }
+  .score-label { font-size: 13px; color: #64748b; }
+  .btn { padding: 10px 20px; background: #3730a3; border: none; border-radius: 8px; color: #c7d2fe; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+  .btn:hover { background: #4338ca; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; margin-left: 6px; }
+  .tag-easy { background: #052e16; color: #86efac; }
+  .tag-med { background: #1c1917; color: #fbbf24; }
+  .tag-hard { background: #2d0a0a; color: #fca5a5; }
+
+  /* FLOW */
+  .flow-step { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+  .flow-num { width: 32px; height: 32px; border-radius: 50%; background: #312e81; color: #c7d2fe; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .flow-body { flex: 1; }
+  .flow-title { font-size: 14px; font-weight: 600; color: #a5b4fc; margin-bottom: 4px; }
+  .flow-desc { font-size: 13px; color: #94a3b8; line-height: 1.6; }
+  .flow-connector { width: 2px; height: 14px; background: #2d3148; margin-left: 15px; }
+
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .badge-purple { background: #312e81; color: #c7d2fe; }
+  .badge-green { background: #052e16; color: #86efac; }
+  .badge-amber { background: #451a03; color: #fbbf24; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showSection('home')">🏠 Overview</button>
+  <button class="nav-btn" onclick="showSection('sql')">🗄️ SQL Joins</button>
+  <button class="nav-btn" onclick="showSection('url')">🌐 URL Structure</button>
+  <button class="nav-btn" onclick="showSection('lifecycle')">🔄 Request Lifecycle</button>
+  <button class="nav-btn" onclick="showSection('django')">🐍 Django Deep Dive</button>
+  <button class="nav-btn" onclick="showSection('quiz')">🎯 Interview Quiz</button>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="section active">
+  <h1>Django Interview Prep</h1>
+  <p class="subtitle">Mid-Level Software Engineer · Covers SQL, HTTP, URLs & Django</p>
+
+  <div class="card-grid">
+    <div class="card" style="border-left: 3px solid #818cf8; cursor:pointer" onclick="showSection('sql')">
+      <div style="font-size:24px; margin-bottom:8px">🗄️</div>
+      <div style="font-weight:600; color:#a5b4fc; margin-bottom:6px">SQL Joins</div>
+      <p style="font-size:13px">INNER, LEFT, RIGHT, FULL OUTER — with Django ORM equivalents</p>
+    </div>
+    <div class="card" style="border-left: 3px solid #22d3ee; cursor:pointer" onclick="showSection('url')">
+      <div style="font-size:24px; margin-bottom:8px">🌐</div>
+      <div style="font-weight:600; color:#67e8f9; margin-bottom:6px">URL Structure</div>
+      <p style="font-size:13px">Protocol, domain, port, path, query, fragment — interactive breakdown</p>
+    </div>
+    <div class="card" style="border-left: 3px solid #4ade80; cursor:pointer" onclick="showSection('lifecycle')">
+      <div style="font-size:24px; margin-bottom:8px">🔄</div>
+      <div style="font-weight:600; color:#86efac; margin-bottom:6px">Request Lifecycle</div>
+      <p style="font-size:13px">DNS → TCP → HTTP → Server → Browser rendering pipeline</p>
+    </div>
+    <div class="card" style="border-left: 3px solid #fbbf24; cursor:pointer" onclick="showSection('django')">
+      <div style="font-size:24px; margin-bottom:8px">🐍</div>
+      <div style="font-weight:600; color:#fde68a; margin-bottom:6px">Django Deep Dive</div>
+      <p style="font-size:13px">ORM, views, middleware, auth, REST, signals, caching & more</p>
+    </div>
+    <div class="card" style="border-left: 3px solid #f87171; cursor:pointer" onclick="showSection('quiz')">
+      <div style="font-size:24px; margin-bottom:8px">🎯</div>
+      <div style="font-weight:600; color:#fca5a5; margin-bottom:6px">Interview Quiz</div>
+      <p style="font-size:13px">30+ real mid-level questions with explanations — test yourself!</p>
+    </div>
+  </div>
+
+  <h2>What interviewers expect at mid-level</h2>
+  <div class="card">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px">
+      <div>
+        <h3>Must Know</h3>
+        <p style="font-size:13px">✅ Django MVT architecture<br>✅ ORM queries, select_related, prefetch_related<br>✅ SQL joins and when to use them<br>✅ HTTP methods & status codes<br>✅ REST API design with DRF<br>✅ Authentication & permissions<br>✅ Database migrations</p>
+      </div>
+      <div>
+        <h3>Nice to Know</h3>
+        <p style="font-size:13px">⭐ Django signals & custom middleware<br>⭐ Caching strategies (Redis)<br>⭐ Celery for async tasks<br>⭐ Query optimization & indexes<br>⭐ WebSockets / Django Channels<br>⭐ Docker & deployment basics<br>⭐ Testing with pytest-django</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SQL JOINS -->
+<div id="sql" class="section">
+  <h1>SQL Joins Cheat Sheet</h1>
+  <p class="subtitle">Understand the logic, then map it to Django ORM</p>
+
+  <div class="join-row">
+    <div>
+      <div class="join-name" style="color:#818cf8">INNER JOIN</div>
+      <div class="join-desc">Only matching rows from both tables (intersection)</div>
+    </div>
+    <div>
+      <svg class="venn" viewBox="0 0 100 60">
+        <circle cx="35" cy="30" r="24" fill="none" stroke="#818cf8" stroke-width="2" opacity="0.5"/>
+        <circle cx="65" cy="30" r="24" fill="none" stroke="#818cf8" stroke-width="2" opacity="0.5"/>
+        <path d="M50,8 A24,24 0 0,1 50,52 A24,24 0 0,1 50,8" fill="#818cf8" opacity="0.6"/>
+        <text x="25" y="34" font-size="9" fill="#94a3b8">A</text>
+        <text x="69" y="34" font-size="9" fill="#94a3b8">B</text>
+      </svg>
+    </div>
+    <div class="join-syntax">
+      <span class="kw">SELECT</span> * <span class="kw">FROM</span> A<br>
+      <span class="kw">INNER JOIN</span> B<br>
+      <span class="kw">ON</span> A.id = B.id;<br>
+      <br>
+      <span style="color:#475569"># Django ORM:</span><br>
+      <span class="hl">A.objects</span>.filter(<br>
+        &nbsp;&nbsp;b__isnull=<span style="color:#86efac">False</span>)
+    </div>
+  </div>
+
+  <div class="join-row">
+    <div>
+      <div class="join-name" style="color:#22d3ee">LEFT JOIN</div>
+      <div class="join-desc">All rows from left table + matching from right (NULLs for no match)</div>
+    </div>
+    <div>
+      <svg class="venn" viewBox="0 0 100 60">
+        <circle cx="35" cy="30" r="24" fill="#22d3ee" opacity="0.4"/>
+        <circle cx="65" cy="30" r="24" fill="none" stroke="#22d3ee" stroke-width="2" opacity="0.5"/>
+        <path d="M50,8 A24,24 0 0,1 50,52 A24,24 0 0,1 50,8" fill="#22d3ee" opacity="0.5"/>
+        <text x="25" y="34" font-size="9" fill="#0f1117">A</text>
+        <text x="69" y="34" font-size="9" fill="#94a3b8">B</text>
+      </svg>
+    </div>
+    <div class="join-syntax">
+      <span class="kw">SELECT</span> * <span class="kw">FROM</span> A<br>
+      <span class="kw">LEFT JOIN</span> B<br>
+      <span class="kw">ON</span> A.id = B.id;<br>
+      <br>
+      <span style="color:#475569"># Django ORM:</span><br>
+      <span class="hl">A.objects</span>.select_related(<span style="color:#86efac">'b'</span>)
+    </div>
+  </div>
+
+  <div class="join-row">
+    <div>
+      <div class="join-name" style="color:#f472b6">RIGHT JOIN</div>
+      <div class="join-desc">All rows from right table + matching from left (NULLs for no match)</div>
+    </div>
+    <div>
+      <svg class="venn" viewBox="0 0 100 60">
+        <circle cx="35" cy="30" r="24" fill="none" stroke="#f472b6" stroke-width="2" opacity="0.5"/>
+        <circle cx="65" cy="30" r="24" fill="#f472b6" opacity="0.4"/>
+        <path d="M50,8 A24,24 0 0,1 50,52 A24,24 0 0,1 50,8" fill="#f472b6" opacity="0.5"/>
+        <text x="25" y="34" font-size="9" fill="#94a3b8">A</text>
+        <text x="69" y="34" font-size="9" fill="#0f1117">B</text>
+      </svg>
+    </div>
+    <div class="join-syntax">
+      <span class="kw">SELECT</span> * <span class="kw">FROM</span> A<br>
+      <span class="kw">RIGHT JOIN</span> B<br>
+      <span class="kw">ON</span> A.id = B.id;<br>
+      <br>
+      <span style="color:#475569"># Tip: swap tables,</span><br>
+      <span style="color:#475569"># use LEFT JOIN instead</span>
+    </div>
+  </div>
+
+  <div class="join-row">
+    <div>
+      <div class="join-name" style="color:#fbbf24">FULL OUTER JOIN</div>
+      <div class="join-desc">All rows from both tables, NULLs where no match exists</div>
+    </div>
+    <div>
+      <svg class="venn" viewBox="0 0 100 60">
+        <circle cx="35" cy="30" r="24" fill="#fbbf24" opacity="0.35"/>
+        <circle cx="65" cy="30" r="24" fill="#fbbf24" opacity="0.35"/>
+        <text x="25" y="34" font-size="9" fill="#0f1117">A</text>
+        <text x="69" y="34" font-size="9" fill="#0f1117">B</text>
+      </svg>
+    </div>
+    <div class="join-syntax">
+      <span class="kw">SELECT</span> * <span class="kw">FROM</span> A<br>
+      <span class="kw">FULL OUTER JOIN</span> B<br>
+      <span class="kw">ON</span> A.id = B.id;<br>
+      <br>
+      <span style="color:#475569"># Django: not native,</span><br>
+      <span style="color:#475569"># use raw SQL or union</span>
+    </div>
+  </div>
+
+  <h2>Django ORM — Advanced Queries</h2>
+  <div class="card">
+    <h3>select_related vs prefetch_related</h3>
+    <pre><span class="cm"># select_related — SQL JOIN (for ForeignKey/OneToOne)</span>
+posts = Post.objects.<span class="fn">select_related</span>(<span class="str">'author'</span>).<span class="fn">all</span>()
+<span class="cm"># 1 query with JOIN</span>
+
+<span class="cm"># prefetch_related — separate query (for ManyToMany)</span>
+posts = Post.objects.<span class="fn">prefetch_related</span>(<span class="str">'tags'</span>).<span class="fn">all</span>()
+<span class="cm"># 2 queries, Python-level join</span>
+
+<span class="cm"># annotate — add aggregate to queryset</span>
+<span class="kw">from</span> django.db.models <span class="kw">import</span> Count
+authors = Author.objects.<span class="fn">annotate</span>(post_count=Count(<span class="str">'post'</span>))
+
+<span class="cm"># values() — dict output (faster)</span>
+User.objects.<span class="fn">values</span>(<span class="str">'id'</span>, <span class="str">'email'</span>)
+
+<span class="cm"># Q objects — complex OR/AND</span>
+<span class="kw">from</span> django.db.models <span class="kw">import</span> Q
+Post.objects.<span class="fn">filter</span>(Q(title__icontains=<span class="str">'django'</span>) | Q(tags__name=<span class="str">'python'</span>))</pre>
+  </div>
+</div>
+
+<!-- URL STRUCTURE -->
+<div id="url" class="section">
+  <h1>Structure of a URL</h1>
+  <p class="subtitle">Click any part of the URL below to learn about it</p>
+
+  <div class="url-bar" id="urlBar">
+    <span class="url-part proto" onclick="showUrlPart('proto')" title="Protocol">https://</span><span class="url-part sub" onclick="showUrlPart('sub')" title="Subdomain">www.</span><span class="url-part domain" onclick="showUrlPart('domain')" title="Domain">example.com</span><span class="url-part port" onclick="showUrlPart('port')" title="Port">:80</span><span class="url-part path" onclick="showUrlPart('path')" title="Path">/file.html</span><span class="url-part query" onclick="showUrlPart('query')" title="Query">?key1=value1</span><span class="url-part params" onclick="showUrlPart('params')" title="Parameters">&amp;key2=value2</span><span class="url-part frag" onclick="showUrlPart('frag')" title="Fragment">#section1</span>
+  </div>
+
+  <div class="url-detail" id="urlDetail">
+    <p style="color:#475569; font-size:14px">👆 Click any part of the URL above to learn what it does</p>
+  </div>
+
+  <div class="url-parts-grid" style="margin-top:16px">
+    <div class="url-tag" style="background:#2d1b4e; color:#c084fc; border-color:#7c3aed" onclick="showUrlPart('proto')">Protocol: https://</div>
+    <div class="url-tag" style="background:#0c2d3a; color:#22d3ee; border-color:#0e7490" onclick="showUrlPart('sub')">Subdomain: www.</div>
+    <div class="url-tag" style="background:#2d2a0a; color:#eab308; border-color:#854d0e" onclick="showUrlPart('domain')">Domain: example.com</div>
+    <div class="url-tag" style="background:#052e16; color:#4ade80; border-color:#166534" onclick="showUrlPart('port')">Port: :80</div>
+    <div class="url-tag" style="background:#1e1e2e; color:#94a3b8; border-color:#475569" onclick="showUrlPart('path')">Path: /file.html</div>
+    <div class="url-tag" style="background:#2d0a0a; color:#f87171; border-color:#991b1b" onclick="showUrlPart('query')">Query: ?key=value</div>
+    <div class="url-tag" style="background:#2d1500; color:#fb923c; border-color:#9a3412" onclick="showUrlPart('params')">Parameters: &amp;key=val</div>
+    <div class="url-tag" style="background:#2d1030; color:#f472b6; border-color:#9d174d" onclick="showUrlPart('frag')">Fragment: #section</div>
+  </div>
+
+  <h2>Django URL Routing</h2>
+  <div class="card">
+    <pre><span class="cm"># urls.py — main routing</span>
+<span class="kw">from</span> django.urls <span class="kw">import</span> path, include, re_path
+
+urlpatterns = [
+    path(<span class="str">'users/'</span>, views.user_list),            <span class="cm"># /users/</span>
+    path(<span class="str">'users/&lt;int:pk&gt;/'</span>, views.user_detail), <span class="cm"># /users/42/</span>
+    path(<span class="str">'users/&lt;slug:username&gt;/'</span>, views.profile),
+    path(<span class="str">'api/'</span>, include(<span class="str">'api.urls'</span>)),           <span class="cm"># namespaced</span>
+]
+
+<span class="cm"># Capturing query params in view</span>
+<span class="kw">def</span> <span class="fn">search</span>(request):
+    q = request.GET.<span class="fn">get</span>(<span class="str">'q'</span>, <span class="str">''</span>)              <span class="cm"># ?q=django</span>
+    page = request.GET.<span class="fn">get</span>(<span class="str">'page'</span>, 1)         <span class="cm"># ?page=2</span>
+    <span class="kw">return</span> HttpResponse(f<span class="str">"Results for {q}"</span>)</pre>
+  </div>
+</div>
+
+<!-- REQUEST LIFECYCLE -->
+<div id="lifecycle" class="section">
+  <h1>What Happens When You Type a URL</h1>
+  <p class="subtitle">The complete journey from browser to rendered page</p>
+
+  <h2>Phase 1 — DNS Resolution</h2>
+  <div class="flow-step"><div class="flow-num">1</div><div class="flow-body"><div class="flow-title">Browser Cache Check</div><div class="flow-desc">Browser checks its DNS cache first. If <code>mypage.com</code> was visited recently, IP is already known.</div></div></div>
+  <div class="flow-connector"></div>
+  <div class="flow-step"><div class="flow-num">2</div><div class="flow-body"><div class="flow-title">OS / Router / ISP Cache</div><div class="flow-desc">If browser cache misses, OS checks → Router → ISP DNS resolver (recursive).</div></div></div>
+  <div class="flow-connector"></div>
+  <div class="flow-step"><div class="flow-num">3</div><div class="flow-body"><div class="flow-title">Root → TLD → Authoritative DNS</div><div class="flow-desc">Root nameserver → <code>.com</code> TLD server → authoritative server returns IP like <code>80.162.11854</code>.</div></div></div>
+
+  <h2>Phase 2 — TCP Connection (3-Way Handshake)</h2>
+  <div class="card" style="padding:16px">
+    <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap">
+      <div style="text-align:center"><div class="badge badge-purple">Client</div><div style="font-size:12px; color:#475569; margin-top:6px">SYN →</div></div>
+      <div style="font-size:20px; color:#475569">→</div>
+      <div style="text-align:center"><div class="badge badge-amber">Server</div><div style="font-size:12px; color:#475569; margin-top:6px">SYN-ACK</div></div>
+      <div style="font-size:20px; color:#475569">→</div>
+      <div style="text-align:center"><div class="badge badge-purple">Client</div><div style="font-size:12px; color:#475569; margin-top:6px">ACK →</div></div>
+      <div style="font-size:20px; color:#475569">→</div>
+      <div style="text-align:center"><div class="badge badge-green">Connected</div><div style="font-size:12px; color:#475569; margin-top:6px">✓</div></div>
+    </div>
+    <p style="margin-top:12px; font-size:13px">HTTPS adds a <strong>TLS handshake</strong> after TCP: certificate exchange, cipher negotiation, session keys established.</p>
+  </div>
+
+  <h2>Phase 3 — HTTP Request & Response</h2>
+  <div class="card">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px">
+      <div>
+        <h3>HTTP Methods</h3>
+        <p style="font-size:13px"><code>GET</code> — retrieve data (safe, idempotent)<br><code>POST</code> — create resource<br><code>PUT</code> — replace resource<br><code>PATCH</code> — partial update<br><code>DELETE</code> — remove resource</p>
+      </div>
+      <div>
+        <h3>Status Codes</h3>
+        <p style="font-size:13px"><span style="color:#22d3ee">1xx</span> — Informational<br><span style="color:#4ade80">2xx</span> — Success (200 OK, 201 Created)<br><span style="color:#fbbf24">3xx</span> — Redirect (301, 302)<br><span style="color:#fb923c">4xx</span> — Client Error (400, 401, 403, 404)<br><span style="color:#f87171">5xx</span> — Server Error (500, 502, 503)</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>Phase 4 — Browser Rendering</h2>
+  <div class="flow-step"><div class="flow-num">1</div><div class="flow-body"><div class="flow-title">Parse HTML → DOM Tree</div><div class="flow-desc">Tokenizer reads HTML bytes, builds Document Object Model node tree.</div></div></div>
+  <div class="flow-connector"></div>
+  <div class="flow-step"><div class="flow-num">2</div><div class="flow-body"><div class="flow-title">Parse CSS → CSSOM Tree</div><div class="flow-desc">CSS stylesheet parsed into CSS Object Model. Both trees needed for rendering.</div></div></div>
+  <div class="flow-connector"></div>
+  <div class="flow-step"><div class="flow-num">3</div><div class="flow-body"><div class="flow-title">DOM + CSSOM → Render Tree</div><div class="flow-desc">Combined into render tree (only visible elements). Ignores <code>display:none</code> nodes.</div></div></div>
+  <div class="flow-connector"></div>
+  <div class="flow-step"><div class="flow-num">4</div><div class="flow-body"><div class="flow-title">Layout → Painting</div><div class="flow-desc">Browser calculates geometry (layout/reflow), then paints pixels to screen. JS can trigger reflows — avoid excessive DOM manipulation.</div></div></div>
+
+  <h2>Django Request Lifecycle</h2>
+  <div class="card">
+    <pre><span class="cm"># Django processes a request in this order:</span>
+1. WSGI/ASGI server receives HTTP request
+2. Django middleware (process_request) — auth, CORS, sessions
+3. URL dispatcher matches urlpatterns
+4. View function/class is called
+5. View queries DB, calls business logic
+6. Response created (JSON / HTML template)
+7. Middleware (process_response) runs in reverse
+8. Response sent back to client</pre>
+  </div>
+</div>
+
+<!-- DJANGO DEEP DIVE -->
+<div id="django" class="section">
+  <h1>Django Deep Dive</h1>
+  <p class="subtitle">Core concepts every mid-level Django dev must know</p>
+
+  <div class="topic-tabs">
+    <button class="topic-tab active" onclick="showTopic('mvt')">MVT Pattern</button>
+    <button class="topic-tab" onclick="showTopic('orm')">ORM</button>
+    <button class="topic-tab" onclick="showTopic('views')">Views & CBV</button>
+    <button class="topic-tab" onclick="showTopic('middleware')">Middleware</button>
+    <button class="topic-tab" onclick="showTopic('auth')">Auth & Permissions</button>
+    <button class="topic-tab" onclick="showTopic('drf')">DRF</button>
+    <button class="topic-tab" onclick="showTopic('signals')">Signals</button>
+    <button class="topic-tab" onclick="showTopic('cache')">Caching</button>
+    <button class="topic-tab" onclick="showTopic('migrations')">Migrations</button>
+  </div>
+
+  <div id="topic-mvt" class="topic-content active">
+    <div class="card">
+      <h3>Model — View — Template</h3>
+      <pre><span class="cm"># Model — data layer, maps to DB table</span>
+<span class="kw">class</span> Post(models.Model):
+    title = models.<span class="fn">CharField</span>(max_length=200)
+    author = models.<span class="fn">ForeignKey</span>(User, on_delete=models.CASCADE)
+    created_at = models.<span class="fn">DateTimeField</span>(auto_now_add=<span class="kw">True</span>)
+
+    <span class="kw">class</span> Meta:
+        ordering = [<span class="str">'-created_at'</span>]
+
+<span class="cm"># View — business logic, handles request/response</span>
+<span class="kw">def</span> <span class="fn">post_list</span>(request):
+    posts = Post.objects.<span class="fn">select_related</span>(<span class="str">'author'</span>).<span class="fn">all</span>()
+    <span class="kw">return</span> <span class="fn">render</span>(request, <span class="str">'posts/list.html'</span>, {<span class="str">'posts'</span>: posts})
+
+<span class="cm"># Template — presentation layer</span>
+<span class="cm"># posts/list.html</span>
+{% for post in posts %}
+  &lt;h2&gt;{{ post.title }}&lt;/h2&gt;
+  &lt;p&gt;By {{ post.author.username }}&lt;/p&gt;
+{% endfor %}</pre>
+      <p style="font-size:13px; margin-top:8px"><strong>Key difference from MVC:</strong> Django's "View" is like MVC's Controller — it handles logic. The "Template" is the View in MVC.</p>
+    </div>
+  </div>
+
+  <div id="topic-orm" class="topic-content">
+    <div class="card">
+      <pre><span class="cm"># Basic CRUD</span>
+Post.objects.<span class="fn">all</span>()                          <span class="cm"># SELECT *</span>
+Post.objects.<span class="fn">filter</span>(author=user)             <span class="cm"># WHERE</span>
+Post.objects.<span class="fn">exclude</span>(published=<span class="kw">False</span>)       <span class="cm"># WHERE NOT</span>
+Post.objects.<span class="fn">get</span>(pk=1)                        <span class="cm"># raises DoesNotExist</span>
+Post.objects.<span class="fn">create</span>(title=<span class="str">'Hello'</span>)           <span class="cm"># INSERT</span>
+Post.objects.<span class="fn">update</span>(published=<span class="kw">True</span>)         <span class="cm"># UPDATE all</span>
+Post.objects.<span class="fn">filter</span>(pk=1).<span class="fn">delete</span>()          <span class="cm"># DELETE</span>
+
+<span class="cm"># Field lookups</span>
+Post.objects.<span class="fn">filter</span>(title__icontains=<span class="str">'django'</span>)
+Post.objects.<span class="fn">filter</span>(created_at__year=2024)
+Post.objects.<span class="fn">filter</span>(author__username=<span class="str">'ali'</span>)   <span class="cm"># JOIN</span>
+
+<span class="cm"># Aggregation</span>
+<span class="kw">from</span> django.db.models <span class="kw">import</span> Count, Sum, Avg
+Post.objects.<span class="fn">aggregate</span>(total=Count(<span class="str">'id'</span>))
+Post.objects.<span class="fn">values</span>(<span class="str">'author'</span>).<span class="fn">annotate</span>(c=Count(<span class="str">'id'</span>))
+
+<span class="cm"># Optimization — avoid N+1</span>
+Post.objects.<span class="fn">select_related</span>(<span class="str">'author'</span>)        <span class="cm"># ForeignKey</span>
+Post.objects.<span class="fn">prefetch_related</span>(<span class="str">'tags'</span>)        <span class="cm"># M2M</span>
+Post.objects.<span class="fn">only</span>(<span class="str">'id'</span>, <span class="str">'title'</span>)            <span class="cm"># fewer columns</span>
+Post.objects.<span class="fn">defer</span>(<span class="str">'body'</span>)                   <span class="cm"># exclude heavy field</span></pre>
+    </div>
+  </div>
+
+  <div id="topic-views" class="topic-content">
+    <div class="card">
+      <pre><span class="cm"># Function-Based View (FBV)</span>
+<span class="kw">from</span> django.views.decorators.http <span class="kw">import</span> require_http_methods
+
+@<span class="fn">require_http_methods</span>([<span class="str">"GET"</span>, <span class="str">"POST"</span>])
+<span class="kw">def</span> <span class="fn">post_create</span>(request):
+    <span class="kw">if</span> request.method == <span class="str">'POST'</span>:
+        form = PostForm(request.POST)
+        <span class="kw">if</span> form.<span class="fn">is_valid</span>():
+            post = form.<span class="fn">save</span>(commit=<span class="kw">False</span>)
+            post.author = request.user
+            post.<span class="fn">save</span>()
+            <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'post_list'</span>)
+    <span class="kw">return</span> <span class="fn">render</span>(request, <span class="str">'post_form.html'</span>, {<span class="str">'form'</span>: PostForm()})
+
+<span class="cm"># Class-Based View (CBV) — same thing, more structured</span>
+<span class="kw">from</span> django.views.generic <span class="kw">import</span> CreateView
+
+<span class="kw">class</span> PostCreateView(LoginRequiredMixin, CreateView):
+    model = Post
+    fields = [<span class="str">'title'</span>, <span class="str">'body'</span>]
+    template_name = <span class="str">'post_form.html'</span>
+    success_url = <span class="str">'/posts/'</span>
+
+    <span class="kw">def</span> <span class="fn">form_valid</span>(self, form):
+        form.instance.author = self.request.user
+        <span class="kw">return</span> super().<span class="fn">form_valid</span>(form)
+
+<span class="cm"># Generic CBVs: ListView, DetailView, UpdateView, DeleteView</span></pre>
+    </div>
+  </div>
+
+  <div id="topic-middleware" class="topic-content">
+    <div class="card">
+      <pre><span class="cm"># Custom middleware</span>
+<span class="kw">class</span> RequestTimingMiddleware:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, get_response):
+        self.get_response = get_response
+
+    <span class="kw">def</span> <span class="fn">__call__</span>(self, request):
+        <span class="cm"># Code runs BEFORE view</span>
+        start = time.<span class="fn">time</span>()
+        
+        response = self.<span class="fn">get_response</span>(request)  <span class="cm"># call view</span>
+        
+        <span class="cm"># Code runs AFTER view</span>
+        duration = time.<span class="fn">time</span>() - start
+        response[<span class="str">'X-Duration'</span>] = str(duration)
+        <span class="kw">return</span> response
+
+<span class="cm"># Add to settings.py MIDDLEWARE list</span>
+<span class="cm"># Order matters! Runs top-down on request, bottom-up on response</span>
+
+<span class="cm"># Built-in middleware:</span>
+<span class="cm"># SecurityMiddleware — HTTPS, HSTS, XSS headers</span>
+<span class="cm"># SessionMiddleware — session handling</span>
+<span class="cm"># AuthenticationMiddleware — request.user</span>
+<span class="cm"># CsrfViewMiddleware — CSRF protection</span></pre>
+    </div>
+  </div>
+
+  <div id="topic-auth" class="topic-content">
+    <div class="card">
+      <pre><span class="cm"># Authentication</span>
+<span class="kw">from</span> django.contrib.auth <span class="kw">import</span> authenticate, login, logout
+<span class="kw">from</span> django.contrib.auth.decorators <span class="kw">import</span> login_required, permission_required
+
+@<span class="fn">login_required</span>
+<span class="kw">def</span> <span class="fn">dashboard</span>(request):
+    <span class="kw">return</span> <span class="fn">render</span>(request, <span class="str">'dashboard.html'</span>)
+
+@<span class="fn">permission_required</span>(<span class="str">'blog.add_post'</span>)
+<span class="kw">def</span> <span class="fn">create_post</span>(request): ...
+
+<span class="cm"># Custom User Model (do this at project start!)</span>
+<span class="kw">class</span> CustomUser(AbstractUser):
+    bio = models.<span class="fn">TextField</span>(blank=<span class="kw">True</span>)
+    avatar = models.<span class="fn">ImageField</span>(upload_to=<span class="str">'avatars/'</span>)
+
+<span class="cm"># settings.py</span>
+AUTH_USER_MODEL = <span class="str">'accounts.CustomUser'</span>
+
+<span class="cm"># DRF Token Auth</span>
+<span class="kw">from</span> rest_framework.authentication <span class="kw">import</span> TokenAuthentication
+
+<span class="cm"># JWT (djangorestframework-simplejwt)</span>
+<span class="cm"># Access token (short-lived) + Refresh token (long-lived)</span></pre>
+    </div>
+  </div>
+
+  <div id="topic-drf" class="topic-content">
+    <div class="card">
+      <pre><span class="cm"># Serializer — converts model ↔ JSON</span>
+<span class="kw">class</span> PostSerializer(serializers.ModelSerializer):
+    author_name = serializers.<span class="fn">SerializerMethodField</span>()
+
+    <span class="kw">class</span> Meta:
+        model = Post
+        fields = [<span class="str">'id'</span>, <span class="str">'title'</span>, <span class="str">'author_name'</span>, <span class="str">'created_at'</span>]
+
+    <span class="kw">def</span> <span class="fn">get_author_name</span>(self, obj):
+        <span class="kw">return</span> obj.author.get_full_name()
+
+<span class="cm"># ViewSet — CRUD in one class</span>
+<span class="kw">class</span> PostViewSet(viewsets.ModelViewSet):
+    queryset = Post.objects.<span class="fn">all</span>()
+    serializer_class = PostSerializer
+    permission_classes = [IsAuthenticated]
+
+    <span class="kw">def</span> <span class="fn">get_queryset</span>(self):
+        <span class="kw">return</span> Post.objects.<span class="fn">filter</span>(author=self.request.user)
+
+<span class="cm"># Router — auto-generates URLs</span>
+router = DefaultRouter()
+router.<span class="fn">register</span>(<span class="str">'posts'</span>, PostViewSet)
+<span class="cm"># GET /posts/ → list</span>
+<span class="cm"># POST /posts/ → create</span>
+<span class="cm"># GET /posts/1/ → retrieve</span>
+<span class="cm"># PUT /posts/1/ → update</span>
+<span class="cm"># DELETE /posts/1/ → destroy</span></pre>
+    </div>
+  </div>
+
+  <div id="topic-signals" class="topic-content">
+    <div class="card">
+      <pre><span class="cm"># Signals — decouple app components</span>
+<span class="kw">from</span> django.db.models.signals <span class="kw">import</span> post_save
+<span class="kw">from</span> django.dispatch <span class="kw">import</span> receiver
+
+@<span class="fn">receiver</span>(post_save, sender=User)
+<span class="kw">def</span> <span class="fn">create_user_profile</span>(sender, instance, created, **kwargs):
+    <span class="kw">if</span> created:
+        Profile.objects.<span class="fn">create</span>(user=instance)
+
+<span class="cm"># Common signals:</span>
+<span class="cm"># pre_save / post_save</span>
+<span class="cm"># pre_delete / post_delete</span>
+<span class="cm"># m2m_changed</span>
+<span class="cm"># request_started / request_finished</span>
+
+<span class="cm"># ⚠️  Interview tip: signals make testing harder</span>
+<span class="cm"># and can cause hidden dependencies. Use sparingly.</span>
+<span class="cm"># Consider overriding save() for simple cases.</span></pre>
+    </div>
+  </div>
+
+  <div id="topic-cache" class="topic-content">
+    <div class="card">
+      <pre><span class="cm"># settings.py — Redis backend</span>
+CACHES = {
+    <span class="str">'default'</span>: {
+        <span class="str">'BACKEND'</span>: <span class="str">'django.core.cache.backends.redis.RedisCache'</span>,
+        <span class="str">'LOCATION'</span>: <span class="str">'redis://127.0.0.1:6379/1'</span>,
+    }
+}
+
+<span class="cm"># View-level cache</span>
+@<span class="fn">cache_page</span>(60 * 15)  <span class="cm"># 15 minutes</span>
+<span class="kw">def</span> <span class="fn">post_list</span>(request): ...
+
+<span class="cm"># Low-level cache API</span>
+<span class="kw">from</span> django.core.cache <span class="kw">import</span> cache
+
+cache.<span class="fn">set</span>(<span class="str">'my_key'</span>, <span class="str">'value'</span>, timeout=300)
+data = cache.<span class="fn">get</span>(<span class="str">'my_key'</span>)
+cache.<span class="fn">delete</span>(<span class="str">'my_key'</span>)
+
+<span class="cm"># Cache pattern: cache-aside</span>
+posts = cache.<span class="fn">get</span>(<span class="str">'all_posts'</span>)
+<span class="kw">if not</span> posts:
+    posts = list(Post.objects.<span class="fn">all</span>())
+    cache.<span class="fn">set</span>(<span class="str">'all_posts'</span>, posts, 300)</pre>
+    </div>
+  </div>
+
+  <div id="topic-migrations" class="topic-content">
+    <div class="card">
+      <pre><span class="cm"># Migration workflow</span>
+python manage.py makemigrations    <span class="cm"># detect model changes</span>
+python manage.py migrate           <span class="cm"># apply to DB</span>
+python manage.py showmigrations    <span class="cm"># list all</span>
+python manage.py migrate app 0002  <span class="cm"># rollback</span>
+python manage.py sqlmigrate app 0001  <span class="cm"># show SQL</span>
+
+<span class="cm"># Data migration (custom logic)</span>
+<span class="kw">from</span> django.db <span class="kw">import</span> migrations
+
+<span class="kw">def</span> <span class="fn">populate_slugs</span>(apps, schema_editor):
+    Post = apps.<span class="fn">get_model</span>(<span class="str">'blog'</span>, <span class="str">'Post'</span>)
+    <span class="kw">for</span> post <span class="kw">in</span> Post.objects.<span class="fn">all</span>():
+        post.slug = slugify(post.title)
+        post.<span class="fn">save</span>()
+
+<span class="kw">class</span> Migration(migrations.Migration):
+    operations = [
+        migrations.<span class="fn">RunPython</span>(populate_slugs),
+    ]</pre>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="section">
+  <h1>Interview Quiz</h1>
+  <p class="subtitle">Real questions asked at mid-level Django interviews</p>
+
+  <div class="score-bar">
+    <div class="score-num" id="scoreNum">0</div>
+    <div>
+      <div style="font-weight:600; color:#e2e8f0">Score</div>
+      <div class="score-label" id="scoreLabel">Answer questions to see your score</div>
+    </div>
+    <button class="btn" style="margin-left:auto" onclick="resetQuiz()">Reset Quiz</button>
+  </div>
+
+  <div id="quizContainer"></div>
+</div>
+
+<script>
+// NAVIGATION
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// URL PARTS
+const urlParts = {
+  proto: { color: '#c084fc', title: 'Protocol (Scheme)', info: 'Defines how data is transferred. <b>https://</b> = secure HTTP over TLS. Other protocols: ftp://, mailto:, ws://, file://. Django redirects HTTP → HTTPS via SecurityMiddleware when SECURE_SSL_REDIRECT = True.' },
+  sub: { color: '#22d3ee', title: 'Subdomain', info: '<b>www.</b> is a subdomain of example.com. Others: api.example.com, mail.example.com, admin.example.com. In Django, you can route subdomains using django-hosts or nginx config.' },
+  domain: { color: '#eab308', title: 'Domain Name', info: '<b>example.com</b> is the human-readable address. DNS maps this to an IP address (e.g. 80.162.11854). The TLD (.com, .org, .pk) is the rightmost part. Set ALLOWED_HOSTS in Django settings!' },
+  port: { color: '#4ade80', title: 'Port Number', info: '<b>:80</b> = HTTP default. :443 = HTTPS default. :8000 = Django dev server. Ports 0-1023 are "well-known" and require root. Django\'s runserver defaults to 8000. In production, nginx handles 80/443 and forwards to Gunicorn on 8000.' },
+  path: { color: '#94a3b8', title: 'Path', info: '<b>/file.html</b> identifies the resource on the server. In Django, URL dispatcher matches this against urlpatterns. Paths can contain type converters: &lt;int:pk&gt;, &lt;slug:name&gt;, &lt;uuid:id&gt;.' },
+  query: { color: '#f87171', title: 'Query String', info: 'Starts with <b>?</b>. Contains key=value pairs for filtering, searching, pagination. In Django views: request.GET.get("key"). Never put sensitive data in query strings — they appear in logs and browser history.' },
+  params: { color: '#fb923c', title: 'Additional Parameters', info: 'Separated by <b>&amp;</b> to pass multiple values. Example: ?sort=date&order=desc&page=2. In Django, access all with request.GET (a QueryDict). request.GET.getlist("tag") gets multiple values for same key.' },
+  frag: { color: '#f472b6', title: 'Fragment / Hash', info: 'The <b>#section</b> part. Never sent to the server — handled entirely by the browser. Used to scroll to an element with matching id. In SPAs and REST APIs, the fragment is used for client-side routing.' }
+};
+
+function showUrlPart(key) {
+  const p = urlParts[key];
+  document.getElementById('urlDetail').innerHTML = `<h3 style="color:${p.color}">${p.title}</h3><p style="font-size:14px; line-height:1.7">${p.info}</p>`;
+  document.querySelectorAll('.url-part').forEach(el => el.classList.remove('selected'));
+  event.target.classList.add('selected');
+}
+
+// DJANGO TOPICS
+function showTopic(id) {
+  document.querySelectorAll('.topic-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.topic-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('topic-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// QUIZ
+const questions = [
+  { q: "What is the difference between select_related() and prefetch_related() in Django ORM?", opts: ["select_related uses a JOIN (for FK/OneToOne), prefetch_related does separate queries (for M2M)", "select_related is faster always", "prefetch_related uses JOIN, select_related does Python-level merge", "They are identical, just aliases"], ans: 0, diff: "medium", explain: "select_related performs a SQL JOIN, ideal for ForeignKey and OneToOne fields — results in 1 query. prefetch_related does separate queries and joins in Python, ideal for ManyToMany or reverse FK. Using the wrong one causes N+1 query problems." },
+  { q: "A client sends GET /users/?role=admin&page=2. How do you access both parameters in a Django view?", opts: ["request.POST.get('role')", "request.GET.get('role') and request.GET.get('page')", "request.params['role']", "request.query_string['role']"], ans: 1, diff: "easy", explain: "Query string parameters (after ?) are available in request.GET, which is a QueryDict. Use .get() for single values or .getlist() for multiple values with the same key." },
+  { q: "What HTTP status code should a REST API return when a resource is successfully created?", opts: ["200 OK", "204 No Content", "201 Created", "202 Accepted"], ans: 2, diff: "easy", explain: "201 Created is the correct response for POST requests that successfully create a resource. The response should include a Location header pointing to the new resource, or return the created object in the body." },
+  { q: "In Django, what does INNER JOIN return in terms of a queryset?", opts: ["All objects from both models", "Only objects where the related object exists (non-null FK)", "All objects with NULL values included", "A union of both querysets"], ans: 1, diff: "medium", explain: "INNER JOIN returns only rows where there's a match in both tables. In Django ORM, filtering across a ForeignKey relationship (e.g., Post.objects.filter(author__name='Ali')) implicitly creates an INNER JOIN, excluding posts with no author." },
+  { q: "What is the Django request lifecycle order?", opts: ["URL → Middleware → View → Middleware → Response", "Middleware → URL → View → Template → Response", "URL → View → Middleware → Template → Response", "View → Middleware → URL → Response"], ans: 1, diff: "medium", explain: "Correct order: WSGI receives request → Middleware (process_request, top to bottom) → URL dispatcher → View → Middleware (process_response, bottom to top) → Response sent. Middleware wraps views like an onion." },
+  { q: "What is the N+1 query problem in Django?", opts: ["Running more than 1 migration at once", "Fetching 1 object then doing N extra queries for related objects in a loop", "Having N models with 1 FK each", "Using filter() instead of get()"], ans: 1, diff: "medium", explain: "N+1 happens when you fetch a list of objects (1 query) then access a related field in a loop causing N more queries. Fix with select_related() for FK, or prefetch_related() for M2M. Django Debug Toolbar helps detect this." },
+  { q: "What does the TCP 3-way handshake establish before an HTTP request?", opts: ["DNS resolution", "TLS certificate", "A reliable connection between client and server", "Session cookie"], ans: 2, diff: "easy", explain: "TCP 3-way handshake: SYN (client) → SYN-ACK (server) → ACK (client). This establishes a reliable, ordered, error-checked connection. HTTPS adds a TLS handshake on top for encryption." },
+  { q: "In Django REST Framework, what is the role of a Serializer?", opts: ["Handles URL routing", "Converts complex data types to Python native types and JSON", "Manages database migrations", "Controls template rendering"], ans: 1, diff: "easy", explain: "Serializers convert model instances (or querysets) to Python dicts → JSON (serialization), and validate + deserialize incoming JSON → Python objects/model instances. ModelSerializer auto-generates fields from a model." },
+  { q: "What does request.GET.getlist('tags') do when the URL is /posts/?tags=python&tags=django?", opts: ["Returns 'python' only", "Raises MultiValueDictKeyError", "Returns ['python', 'django']", "Returns 'python,django' as string"], ans: 2, diff: "medium", explain: "request.GET is a QueryDict that supports multiple values per key. .getlist('tags') returns all values as a list. .get('tags') would only return the last value. This is common for multi-select filters." },
+  { q: "What is the purpose of Django's CSRF middleware?", opts: ["Encrypt passwords", "Prevent Cross-Site Request Forgery attacks by validating a secret token on state-changing requests", "Cache static files", "Handle database transactions"], ans: 1, diff: "medium", explain: "CSRF (Cross-Site Request Forgery) is an attack where a malicious site tricks a logged-in user's browser into making unwanted requests. Django's CsrfViewMiddleware checks for a matching csrf_token in POST/PUT/DELETE requests." },
+  { q: "In SQL, what type of JOIN keeps all rows from Table B plus matching rows from Table A?", opts: ["INNER JOIN", "LEFT JOIN", "FULL OUTER JOIN", "RIGHT JOIN"], ans: 3, diff: "easy", explain: "RIGHT JOIN keeps all rows from the right table (B) and matches from the left table (A). Non-matched rows from A get NULL. In practice, most devs swap the table order and use LEFT JOIN instead — it's equivalent and more readable." },
+  { q: "What is the difference between Django's AUTH_USER_MODEL and get_user_model()?", opts: ["They are the same thing", "AUTH_USER_MODEL is a string setting; get_user_model() returns the actual class at runtime", "get_user_model() is only for tests", "AUTH_USER_MODEL is deprecated"], ans: 1, diff: "hard", explain: "AUTH_USER_MODEL = 'accounts.CustomUser' is the string setting. Use get_user_model() in code to get the actual model class — this prevents circular import issues. Use AUTH_USER_MODEL in ForeignKey definitions: ForeignKey(settings.AUTH_USER_MODEL, ...)." },
+  { q: "When should you use Django signals vs overriding the model's save() method?", opts: ["Always use signals", "Use signals for cross-app decoupling; override save() for logic tightly coupled to the model", "Override save() always, signals are deprecated", "Signals are only for M2M changes"], ans: 1, diff: "hard", explain: "Override save() when the logic belongs to the model itself (e.g., auto-generating a slug). Use signals when you need to react to model changes from a different app (e.g., creating a Profile when User is saved). Signals make testing and tracing harder, so use them sparingly." },
+  { q: "What does the URL fragment (#section) do in HTTP requests?", opts: ["It's sent to the server for routing", "It's used for server-side pagination", "It's never sent to the server — handled by the browser only", "It's part of the query string"], ans: 2, diff: "easy", explain: "The fragment (hash) is client-side only. The browser uses it to scroll to a page element with matching id, or SPAs use it for client-side routing. The server never sees the fragment — it's stripped before the HTTP request is sent." },
+  { q: "What Django ORM method would you use to count posts per author efficiently?", opts: ["for author in authors: Post.objects.filter(author=author).count()", "Author.objects.annotate(post_count=Count('post'))", "Author.objects.aggregate(total=Count('post'))", "Post.objects.values('author').all()"], ans: 1, diff: "medium", explain: "annotate() adds a field per row in the queryset — each Author gets their own post_count. aggregate() returns a single dict for the whole queryset. The annotate approach generates a single SQL query with GROUP BY, while the loop causes N+1 queries." },
+];
+
+let score = 0;
+let answered = 0;
+
+function renderQuiz() {
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = questions.map((q, i) => `
+    <div class="quiz-card" id="qcard-${i}">
+      <div class="quiz-q">
+        <span>Q${i+1}</span>${q.q}
+        <span class="tag tag-${q.diff === 'easy' ? 'easy' : q.diff === 'medium' ? 'med' : 'hard'}">${q.diff}</span>
+      </div>
+      <div class="quiz-opts">
+        ${q.opts.map((opt, j) => `<div class="quiz-opt" id="opt-${i}-${j}" onclick="answer(${i},${j})">${opt}</div>`).join('')}
+      </div>
+      <div class="quiz-explain" id="explain-${i}">💡 ${q.explain}</div>
+    </div>
+  `).join('');
+}
+
+function answer(qi, optIdx) {
+  const q = questions[qi];
+  const card = document.getElementById('qcard-' + qi);
+  if (card.dataset.answered) return;
+  card.dataset.answered = '1';
+  answered++;
+
+  const opts = card.querySelectorAll('.quiz-opt');
+  opts.forEach(o => o.style.pointerEvents = 'none');
+  opts[q.ans].classList.add('correct');
+  if (optIdx !== q.ans) opts[optIdx].classList.add('wrong');
+  else { score++; }
+
+  document.getElementById('explain-' + qi).classList.add('show');
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('scoreLabel').textContent = `${answered} of ${questions.length} answered · ${Math.round(score/answered*100)}% correct`;
+}
+
+function resetQuiz() {
+  score = 0; answered = 0;
+  document.getElementById('scoreNum').textContent = '0';
+  document.getElementById('scoreLabel').textContent = 'Answer questions to see your score';
+  renderQuiz();
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
